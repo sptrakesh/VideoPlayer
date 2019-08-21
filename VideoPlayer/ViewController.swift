@@ -29,6 +29,7 @@ class ViewController: NSViewController
     }
   }
 
+  @IBOutlet weak var tabView: NSTabView!
   @IBOutlet weak var tableView: NSTableView!
   @IBOutlet weak var playerView: AVPlayerView!
   @IBOutlet weak var arrayController: NSArrayController!
@@ -36,7 +37,24 @@ class ViewController: NSViewController
 
   @IBAction func doubleClick(sender: Any)
   {
-    print(sender)
+    let row = tableView.selectedRow
+    if row >= 0
+    {
+      let file = files[row]
+      if let player = playerView.player
+      {
+        let asset = AVAsset(url: file.url)
+        let item = AVPlayerItem(asset: asset)
+        player.replaceCurrentItem(with: item)
+      }
+      else
+      {
+        playerView.player = AVPlayer(url: file.url)
+      }
+
+      playerView.player?.play()
+      tabView.selectTabViewItem(at: 1)
+    }
   }
   
   private func listFiles(path: String)

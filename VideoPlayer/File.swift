@@ -58,8 +58,8 @@ class File : NSObject
   private static func parseDuration(duration: Double) -> String
   {
     var dur = Int64(duration)
-    let hr = dur / (3600)
-    dur -= hr
+    let hr = dur / 3600
+    dur -= hr * 3600
     let min = dur / 60
     let sec = dur % 60
 

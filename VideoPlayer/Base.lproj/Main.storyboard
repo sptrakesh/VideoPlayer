@@ -959,11 +959,11 @@
                                     </tabViewItem>
                                     <tabViewItem label="Player" identifier="" id="CL0-4Q-R2i">
                                         <view key="view" id="tg3-RV-5gb">
-                                            <rect key="frame" x="10" y="33" width="474" height="240"/>
+                                            <rect key="frame" x="10" y="33" width="1274" height="690"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <subviews>
                                                 <avPlayerView controlsStyle="inline" translatesAutoresizingMaskIntoConstraints="NO" id="uWw-sz-oDT">
-                                                    <rect key="frame" x="0.0" y="0.0" width="474" height="240"/>
+                                                    <rect key="frame" x="0.0" y="0.0" width="1274" height="690"/>
                                                 </avPlayerView>
                                             </subviews>
                                             <constraints>
@@ -987,6 +987,7 @@
                     <connections>
                         <outlet property="arrayController" destination="pr7-pe-NYB" id="n4z-ra-Gqd"/>
                         <outlet property="playerView" destination="uWw-sz-oDT" id="rcm-m8-NCv"/>
+                        <outlet property="tabView" destination="GOB-gx-qkR" id="sR2-3G-CCC"/>
                         <outlet property="tableView" destination="VAG-iw-QuX" id="bta-zJ-KxZ"/>
                     </connections>
                 </viewController>
