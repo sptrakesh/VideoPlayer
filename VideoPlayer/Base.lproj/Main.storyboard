@@ -726,13 +726,48 @@
                                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                         <subviews>
                                                             <tableView verticalHuggingPriority="750" allowsExpansionToolTips="YES" alternatingRowBackgroundColors="YES" columnSelection="YES" multipleSelection="NO" autosaveColumns="NO" rowHeight="467" rowSizeStyle="automatic" headerView="RJE-R9-tFi" viewBased="YES" id="VAG-iw-QuX">
-                                                                <rect key="frame" x="0.0" y="380" width="1232" height="624"/>
+                                                                <rect key="frame" x="0.0" y="13" width="1232" height="624"/>
                                                                 <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES" flexibleMaxY="YES"/>
                                                                 <size key="intercellSpacing" width="3" height="2"/>
                                                                 <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
                                                                 <tableViewGridLines key="gridStyleMask" vertical="YES"/>
                                                                 <color key="gridColor" name="gridColor" catalog="System" colorSpace="catalog"/>
                                                                 <tableColumns>
+                                                                    <tableColumn editable="NO" width="48" minWidth="10" maxWidth="64" id="b3b-Bk-WxE">
+                                                                        <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" alignment="left" title="No.">
+                                                                            <font key="font" metaFont="smallSystem"/>
+                                                                            <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
+                                                                            <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                        </tableHeaderCell>
+                                                                        <textFieldCell key="dataCell" lineBreakMode="truncatingTail" selectable="YES" editable="YES" alignment="left" title="Text Cell" id="3uR-Ot-aXH">
+                                                                            <font key="font" metaFont="system"/>
+                                                                            <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                                                            <color key="backgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                                                        </textFieldCell>
+                                                                        <prototypeCellViews>
+                                                                            <tableCellView id="loR-Je-0nx">
+                                                                                <rect key="frame" x="1" y="1" width="48" height="17"/>
+                                                                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                                                                <subviews>
+                                                                                    <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Nc1-be-sAT">
+                                                                                        <rect key="frame" x="0.0" y="0.0" width="48" height="17"/>
+                                                                                        <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
+                                                                                        <textFieldCell key="cell" lineBreakMode="truncatingTail" enabled="NO" sendsActionOnEndEditing="YES" title="Table View Cell" id="bjZ-DI-cMN">
+                                                                                            <font key="font" metaFont="system"/>
+                                                                                            <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                                                                                            <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
+                                                                                            <connections>
+                                                                                                <binding destination="loR-Je-0nx" name="value" keyPath="objectValue.index" id="C1J-cT-111"/>
+                                                                                            </connections>
+                                                                                        </textFieldCell>
+                                                                                    </textField>
+                                                                                </subviews>
+                                                                                <connections>
+                                                                                    <outlet property="textField" destination="Nc1-be-sAT" id="MQg-qR-cwY"/>
+                                                                                </connections>
+                                                                            </tableCellView>
+                                                                        </prototypeCellViews>
+                                                                    </tableColumn>
                                                                     <tableColumn editable="NO" width="128" minWidth="40" maxWidth="1000" id="K8z-Di-WeP">
                                                                         <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Duration">
                                                                             <font key="font" metaFont="smallSystem"/>
@@ -746,7 +781,7 @@
                                                                         </textFieldCell>
                                                                         <prototypeCellViews>
                                                                             <tableCellView id="g4X-b2-c8t">
-                                                                                <rect key="frame" x="1" y="1" width="128" height="467"/>
+                                                                                <rect key="frame" x="52" y="1" width="128" height="467"/>
                                                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                                 <subviews>
                                                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="Qdt-cB-Czu">
@@ -786,7 +821,7 @@
                                                                         <tableColumnResizingMask key="resizingMask" userResizable="YES"/>
                                                                         <prototypeCellViews>
                                                                             <tableCellView id="M73-U0-zYz">
-                                                                                <rect key="frame" x="132" y="1" width="256" height="467"/>
+                                                                                <rect key="frame" x="183" y="1" width="256" height="467"/>
                                                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                                 <subviews>
                                                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="bkU-PA-XVP">
@@ -825,7 +860,7 @@
                                                                         </textFieldCell>
                                                                         <prototypeCellViews>
                                                                             <tableCellView id="4jf-3t-kFQ">
-                                                                                <rect key="frame" x="391" y="1" width="128" height="467"/>
+                                                                                <rect key="frame" x="442" y="1" width="128" height="467"/>
                                                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                                 <subviews>
                                                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="tcK-to-Qao">
@@ -865,12 +900,12 @@
                                                                         <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                                         <prototypeCellViews>
                                                                             <tableCellView id="oqn-J2-ipj">
-                                                                                <rect key="frame" x="522" y="1" width="437" height="467"/>
+                                                                                <rect key="frame" x="573" y="1" width="437" height="467"/>
                                                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                                 <subviews>
                                                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="wMb-my-L0z">
                                                                                         <rect key="frame" x="0.0" y="225" width="437" height="17"/>
-                                                                                        <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="Table View Cell" id="68W-K1-FPC">
+                                                                                        <textFieldCell key="cell" lineBreakMode="truncatingTail" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" title="Table View Cell" id="68W-K1-FPC">
                                                                                             <font key="font" metaFont="system"/>
                                                                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
                                                                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
@@ -878,6 +913,9 @@
                                                                                                 <binding destination="oqn-J2-ipj" name="value" keyPath="objectValue.path" id="OO0-d3-Jol"/>
                                                                                             </connections>
                                                                                         </textFieldCell>
+                                                                                        <connections>
+                                                                                            <action selector="onEnterInTextFieldWithSender:" target="XfG-lQ-9wD" id="f3x-TU-jsK"/>
+                                                                                        </connections>
                                                                                     </textField>
                                                                                 </subviews>
                                                                                 <constraints>
@@ -893,6 +931,7 @@
                                                                     </tableColumn>
                                                                 </tableColumns>
                                                                 <connections>
+                                                                    <action trigger="doubleAction" selector="doubleClickWithSender:" target="XfG-lQ-9wD" id="Yw0-39-yee"/>
                                                                     <binding destination="pr7-pe-NYB" name="content" keyPath="arrangedObjects" id="cwp-Cb-nOd"/>
                                                                     <binding destination="pr7-pe-NYB" name="selectionIndexes" keyPath="selectionIndexes" previousBinding="cwp-Cb-nOd" id="iy3-os-irG"/>
                                                                 </connections>

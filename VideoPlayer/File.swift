@@ -10,17 +10,25 @@ import Foundation
 
 class File : NSObject
 {
-  init(path: String, duration: Int, modified: Date, size: UInt64)
+  init(url: URL, duration: Double)
   {
-    self.path = path
-    self.duration = duration
-    self.modified = modified
-    self.size = size
-    super.init()
+    self.path = url.path
+    self.modified = url.modificationDate!
+    self.size = url.fileSize
+    self.duration = File.parseDuration(duration: duration)
   }
 
   @objc var path = ""
-  @objc var duration = 0
+  @objc var duration = "00:00"
   @objc var modified = Date()
   @objc var size : UInt64 = 0
+  @objc var index = 0
+
+  private static func parseDuration(duration: Double) -> String
+  {
+    let dur = Int64(duration)
+    let min = dur / 60
+    let sec = dur % 60
+    return "\(min):\(sec)"
+  }
 }
