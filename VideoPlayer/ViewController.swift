@@ -33,17 +33,6 @@ class ViewController: NSViewController
   @IBOutlet weak var playerView: AVPlayerView!
   @IBOutlet weak var arrayController: NSArrayController!
   @objc dynamic var files = [File]()
-  
-  @IBAction func onEnterInTextField(sender: NSTextField)
-  {
-    NSLog("Text field data %@", sender.stringValue)
-    let selectedRowNumber = tableView.selectedRow
-    
-    if selectedRowNumber != -1
-    {
-      // Update actions
-    }
-  }
 
   @IBAction func doubleClick(sender: Any)
   {

@@ -22,8 +22,29 @@ class File : NSObject
     self.duration = File.parseDuration(duration: duration)
   }
 
-  @objc var path : String {
+  @objc var path : String
+  {
     get { return url.path }
+    set(value)
+    {
+      let fm = FileManager.default
+      if fm.fileExists(atPath: value)
+      {
+        NSLog("File %@ exists", value)
+        return
+      }
+
+      do
+      {
+        try fm.moveItem(atPath: url.path, toPath: value)
+        url = URL(fileURLWithPath: value)
+        print("Updated url \(url.path)")
+      }
+      catch
+      {
+        NSLog("Unable to rename file %@", url.path)
+      }
+    }
   }
 
   @objc var duration = "00:00"

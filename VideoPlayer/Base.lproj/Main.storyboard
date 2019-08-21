@@ -913,9 +913,6 @@
                                                                                                 <binding destination="oqn-J2-ipj" name="value" keyPath="objectValue.path" id="OO0-d3-Jol"/>
                                                                                             </connections>
                                                                                         </textFieldCell>
-                                                                                        <connections>
-                                                                                            <action selector="onEnterInTextFieldWithSender:" target="XfG-lQ-9wD" id="f3x-TU-jsK"/>
-                                                                                        </connections>
                                                                                     </textField>
                                                                                 </subviews>
                                                                                 <constraints>
