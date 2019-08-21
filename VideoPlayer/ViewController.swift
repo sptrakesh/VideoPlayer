@@ -6,6 +6,7 @@
 //  Copyright © 2019 Sans Pareil Technologies. All rights reserved.
 //
 // http://www.rockhoppertech.com/blog/swift-nstableview-and-nsarraycontroller/
+// https://stackoverflow.com/questions/28281045/view-based-nstableview-editing
 
 import Cocoa
 import AVKit
@@ -33,6 +34,22 @@ class ViewController: NSViewController
   @IBOutlet weak var arrayController: NSArrayController!
   @objc dynamic var files = [File]()
   
+  @IBAction func onEnterInTextField(sender: NSTextField)
+  {
+    NSLog("Text field data %@", sender.stringValue)
+    let selectedRowNumber = tableView.selectedRow
+    
+    if selectedRowNumber != -1
+    {
+      // Update actions
+    }
+  }
+
+  @IBAction func doubleClick(sender: Any)
+  {
+    print(sender)
+  }
+  
   private func listFiles(path: String)
   {
     guard let url = URL(string: "file://localhost\(path)") else {
@@ -52,18 +69,34 @@ class ViewController: NSViewController
           return
         }
 
+    var count = 0
+    var total = 0
     while let file = enumerator.nextObject() as? URL {
       if !file.isDirectory!
       {
-        self.addFile(file: File(path: file.path, duration: 0, modified: file.modificationDate!, size: file.fileSize))
+        total += 1
+        
+        let asset = AVAsset(url: file)
+        if asset.isPlayable
+        {
+          self.addFile(file: File(url: file, duration: asset.duration.seconds))
+          count += 1
+        }
+        else { print("Unplayable media file: \(file.path)") }
+      }
+      else
+      {
+        print("Processing directory \(file.path)")
       }
     }
-    print("Total files: \(self.files.count)")
+
+    print("Playing \(count)/\(total) files from \(path)")
   }
 
   private func addFile(file: File)
   {
     DispatchQueue.main.async(execute: {
+      file.index = self.files.count + 1
       self.arrayController.addObject(file)
     })
   }
