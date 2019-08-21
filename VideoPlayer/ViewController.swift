@@ -51,20 +51,20 @@ class ViewController: NSViewController
           print("Cannot list files")
           return
         }
-    
-    var filesToAdd = [File]()
 
     while let file = enumerator.nextObject() as? URL {
-      //print(file)
       if !file.isDirectory!
       {
-        filesToAdd.append(File(path: file.path, duration: 0, modified: file.modificationDate!, size: file.fileSize))
+        self.addFile(file: File(path: file.path, duration: 0, modified: file.modificationDate!, size: file.fileSize))
       }
     }
-    
+    print("Total files: \(self.files.count)")
+  }
+
+  private func addFile(file: File)
+  {
     DispatchQueue.main.async(execute: {
-      self.files.append(contentsOf: filesToAdd)
-      self.tableView.reloadData()
+      self.arrayController.addObject(file)
     })
   }
 }
