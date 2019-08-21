@@ -29,25 +29,32 @@ class ViewController: NSViewController
     }
   }
 
+  @IBOutlet weak var tabView: NSTabView!
   @IBOutlet weak var tableView: NSTableView!
   @IBOutlet weak var playerView: AVPlayerView!
   @IBOutlet weak var arrayController: NSArrayController!
   @objc dynamic var files = [File]()
-  
-  @IBAction func onEnterInTextField(sender: NSTextField)
-  {
-    NSLog("Text field data %@", sender.stringValue)
-    let selectedRowNumber = tableView.selectedRow
-    
-    if selectedRowNumber != -1
-    {
-      // Update actions
-    }
-  }
 
   @IBAction func doubleClick(sender: Any)
   {
-    print(sender)
+    let row = tableView.selectedRow
+    if row >= 0
+    {
+      let file = files[row]
+      if let player = playerView.player
+      {
+        let asset = AVAsset(url: file.url)
+        let item = AVPlayerItem(asset: asset)
+        player.replaceCurrentItem(with: item)
+      }
+      else
+      {
+        playerView.player = AVPlayer(url: file.url)
+      }
+
+      playerView.player?.play()
+      tabView.selectTabViewItem(at: 1)
+    }
   }
   
   private func listFiles(path: String)
@@ -69,17 +76,17 @@ class ViewController: NSViewController
           return
         }
 
+    let defaults = UserDefaults()
     var count = 0
     var total = 0
     while let file = enumerator.nextObject() as? URL {
       if !file.isDirectory!
       {
         total += 1
-        
-        let asset = AVAsset(url: file)
-        if asset.isPlayable
+
+        if let dur = duration(url: file, defaults: defaults)
         {
-          self.addFile(file: File(url: file, duration: asset.duration.seconds))
+          self.addFile(file: File(url: file, duration: dur))
           count += 1
         }
         else { print("Unplayable media file: \(file.path)") }
@@ -91,6 +98,40 @@ class ViewController: NSViewController
     }
 
     print("Playing \(count)/\(total) files from \(path)")
+  }
+
+  private func duration(url: URL, defaults: UserDefaults) -> Double?
+  {
+    let key = "durations"
+    
+    guard var dict = defaults.dictionary(forKey: key)
+    else
+    {
+      let asset = AVAsset(url: url)
+      if asset.isPlayable
+      {
+        let duration = asset.duration.seconds
+        defaults.set([url.path:duration], forKey: key)
+        return duration
+      }
+      return nil
+    }
+
+    guard let value = dict[url.path] as? Double
+    else
+    {
+      let asset = AVAsset(url: url)
+      if asset.isPlayable
+      {
+        let duration = asset.duration.seconds
+        dict[url.path] = duration
+        defaults.set(dict, forKey: key)
+        return duration
+      }
+      return nil
+    }
+
+    return value
   }
 
   private func addFile(file: File)

@@ -768,7 +768,7 @@
                                                                             </tableCellView>
                                                                         </prototypeCellViews>
                                                                     </tableColumn>
-                                                                    <tableColumn editable="NO" width="128" minWidth="40" maxWidth="1000" id="K8z-Di-WeP">
+                                                                    <tableColumn editable="NO" width="64" minWidth="40" maxWidth="1000" id="K8z-Di-WeP">
                                                                         <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Duration">
                                                                             <font key="font" metaFont="smallSystem"/>
                                                                             <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
@@ -781,11 +781,11 @@
                                                                         </textFieldCell>
                                                                         <prototypeCellViews>
                                                                             <tableCellView id="g4X-b2-c8t">
-                                                                                <rect key="frame" x="52" y="1" width="128" height="467"/>
+                                                                                <rect key="frame" x="52" y="1" width="64" height="467"/>
                                                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                                 <subviews>
                                                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="Qdt-cB-Czu">
-                                                                                        <rect key="frame" x="0.0" y="225" width="128" height="17"/>
+                                                                                        <rect key="frame" x="0.0" y="225" width="64" height="17"/>
                                                                                         <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="Table View Cell" id="ggT-AU-BLc">
                                                                                             <font key="font" metaFont="system"/>
                                                                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -807,7 +807,7 @@
                                                                             </tableCellView>
                                                                         </prototypeCellViews>
                                                                     </tableColumn>
-                                                                    <tableColumn editable="NO" width="256" minWidth="40" maxWidth="1000" id="XCo-5a-whY">
+                                                                    <tableColumn editable="NO" width="160" minWidth="40" maxWidth="1000" id="XCo-5a-whY">
                                                                         <tableHeaderCell key="headerCell" lineBreakMode="truncatingTail" borderStyle="border" title="Last Modified">
                                                                             <font key="font" metaFont="smallSystem"/>
                                                                             <color key="textColor" name="headerTextColor" catalog="System" colorSpace="catalog"/>
@@ -821,11 +821,11 @@
                                                                         <tableColumnResizingMask key="resizingMask" userResizable="YES"/>
                                                                         <prototypeCellViews>
                                                                             <tableCellView id="M73-U0-zYz">
-                                                                                <rect key="frame" x="183" y="1" width="256" height="467"/>
+                                                                                <rect key="frame" x="119" y="1" width="160" height="467"/>
                                                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                                 <subviews>
                                                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="bkU-PA-XVP">
-                                                                                        <rect key="frame" x="0.0" y="225" width="256" height="17"/>
+                                                                                        <rect key="frame" x="0.0" y="225" width="160" height="17"/>
                                                                                         <textFieldCell key="cell" lineBreakMode="truncatingTail" sendsActionOnEndEditing="YES" title="Table View Cell" id="2yt-sc-pTW">
                                                                                             <font key="font" metaFont="system"/>
                                                                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -860,7 +860,7 @@
                                                                         </textFieldCell>
                                                                         <prototypeCellViews>
                                                                             <tableCellView id="4jf-3t-kFQ">
-                                                                                <rect key="frame" x="442" y="1" width="128" height="467"/>
+                                                                                <rect key="frame" x="282" y="1" width="128" height="467"/>
                                                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                                 <subviews>
                                                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="tcK-to-Qao">
@@ -900,7 +900,7 @@
                                                                         <tableColumnResizingMask key="resizingMask" resizeWithTable="YES" userResizable="YES"/>
                                                                         <prototypeCellViews>
                                                                             <tableCellView id="oqn-J2-ipj">
-                                                                                <rect key="frame" x="573" y="1" width="437" height="467"/>
+                                                                                <rect key="frame" x="413" y="1" width="437" height="467"/>
                                                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                                 <subviews>
                                                                                     <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="wMb-my-L0z">
@@ -913,9 +913,6 @@
                                                                                                 <binding destination="oqn-J2-ipj" name="value" keyPath="objectValue.path" id="OO0-d3-Jol"/>
                                                                                             </connections>
                                                                                         </textFieldCell>
-                                                                                        <connections>
-                                                                                            <action selector="onEnterInTextFieldWithSender:" target="XfG-lQ-9wD" id="f3x-TU-jsK"/>
-                                                                                        </connections>
                                                                                     </textField>
                                                                                 </subviews>
                                                                                 <constraints>
@@ -962,11 +959,11 @@
                                     </tabViewItem>
                                     <tabViewItem label="Player" identifier="" id="CL0-4Q-R2i">
                                         <view key="view" id="tg3-RV-5gb">
-                                            <rect key="frame" x="10" y="33" width="474" height="240"/>
+                                            <rect key="frame" x="10" y="33" width="1274" height="690"/>
                                             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                             <subviews>
                                                 <avPlayerView controlsStyle="inline" translatesAutoresizingMaskIntoConstraints="NO" id="uWw-sz-oDT">
-                                                    <rect key="frame" x="0.0" y="0.0" width="474" height="240"/>
+                                                    <rect key="frame" x="0.0" y="0.0" width="1274" height="690"/>
                                                 </avPlayerView>
                                             </subviews>
                                             <constraints>
@@ -990,6 +987,7 @@
                     <connections>
                         <outlet property="arrayController" destination="pr7-pe-NYB" id="n4z-ra-Gqd"/>
                         <outlet property="playerView" destination="uWw-sz-oDT" id="rcm-m8-NCv"/>
+                        <outlet property="tabView" destination="GOB-gx-qkR" id="sR2-3G-CCC"/>
                         <outlet property="tableView" destination="VAG-iw-QuX" id="bta-zJ-KxZ"/>
                     </connections>
                 </viewController>
