@@ -7,30 +7,28 @@
 //
 // http://www.rockhoppertech.com/blog/swift-nstableview-and-nsarraycontroller/
 // https://stackoverflow.com/questions/28281045/view-based-nstableview-editing
+// https://github.com/awojnowski/SwiftVideoPlayer/blob/master/src/VideoPlayer.swift
 
 import Cocoa
 import AVKit
 
 class ViewController: NSViewController
 {
-  deinit {
+  deinit
+  {
     removeObservers()
   }
 
   override func viewDidLoad()
   {
     super.viewDidLoad()
-
     tableView.sizeLastColumnToFit()
-
-    let path = "/Volumes/data/mov/favourites/"
-    self.title = "Video Player: \(path)"
-    DispatchQueue.global().async { self.listFiles(path:path) }
   }
 
   override func viewDidAppear() {
     super.viewDidAppear()
     self.view.window?.title = self.title ?? "Video Player"
+    createRecentMenu()
   }
 
   override var representedObject: Any?{
@@ -45,6 +43,55 @@ class ViewController: NSViewController
   @IBOutlet weak var arrayController: NSArrayController!
   @objc dynamic var files = [File]()
 
+  private var path : String?
+  private let defaults = UserDefaults()
+  private let playingFileKey = "currentFile"
+  private var currentIndex = 0
+
+  @objc func openDocument(sender: Any?)
+  {
+    if let menuItem = sender as? NSMenuItem
+    {
+      openDirectory(directory: menuItem.title)
+    }
+    else
+    {
+      print("Invalid sender \(String(describing: sender))")
+    }
+  }
+
+  func openDirectory(directory: String)
+  {
+    closeFile()
+    if directory.last == "/"
+    {
+      var copy = directory
+      copy.removeLast()
+      self.path = copy
+    }
+    else
+    {
+      self.path = directory
+    }
+
+    createRecentMenu()
+    DispatchQueue.global().async { self.listFiles(path: directory) }
+  }
+
+  func closeFile(sender: Any? = nil)
+  {
+    playerView.player?.replaceCurrentItem(with: nil)
+    removeObservers()
+
+    if let _ = path
+    {
+      let indexSet = IndexSet(integersIn: files.indices)
+      arrayController.remove(atArrangedObjectIndexes: indexSet)
+      files.removeAll()
+    }
+    path = nil
+  }
+
   @IBAction func doubleClick(sender: Any)
   {
     let row = tableView.selectedRow
@@ -52,7 +99,51 @@ class ViewController: NSViewController
     playFile(row: row)
   }
 
-  @IBAction func showInFinder(sender: Any)
+  func playOrPause(sender: Any? = nil)
+  {
+    let pm = NSApplication.shared.mainMenu?.item(at: 2)
+    print("Menu item \(String(describing: pm?.title))")
+    let ppm = pm?.submenu?.item(at: 0)
+    print("Sub menu \(String(describing: ppm?.title))")
+
+    if let player = playerView.player
+    {
+      if player.rate > 0
+      {
+        player.pause()
+        ppm?.title = "Play"
+        NSLog("Pausing player")
+      }
+      else
+      {
+        player.play()
+        ppm?.title = "Pause"
+        NSLog("Playing player")
+      }
+    }
+  }
+
+  func playPrevious(sender: Any? = nil)
+  {
+    currentIndex -= 1
+    if currentIndex < 0  { currentIndex = files.count - 1 }
+
+    let indexSet = IndexSet(integer: currentIndex)
+    tableView.selectRowIndexes(indexSet, byExtendingSelection: false)
+    playFile(row: currentIndex)
+  }
+
+  func playNext(sender: Any? = nil)
+  {
+    currentIndex += 1
+    if currentIndex == files.count  { currentIndex = 0 }
+
+    let indexSet = IndexSet(integer: currentIndex)
+    tableView.selectRowIndexes(indexSet, byExtendingSelection: false)
+    playFile(row: currentIndex)
+  }
+
+  func showInFinder(sender: Any?)
   {
     let row = tableView.selectedRow
     if row < 0 { return }
@@ -62,47 +153,55 @@ class ViewController: NSViewController
     NSWorkspace.shared.selectFile(file.path, inFileViewerRootedAtPath: "")
   }
 
+  func copyFileName(sender: Any?)
+  {
+    let row = tableView.selectedRow
+    if row < 0 { return }
+
+    let file = files[row]
+    let pasteboard = NSPasteboard.general
+    pasteboard.declareTypes([NSPasteboard.PasteboardType.string], owner: nil)
+    pasteboard.setString(file.path, forType: NSPasteboard.PasteboardType.string)
+  }
+
   override func observeValue(forKeyPath keyPath: String?,
       of object: Any?, change: [NSKeyValueChangeKey : Any]?,
       context: UnsafeMutableRawPointer?)
   {
     let obj = object as? NSObject
-    if obj != self.playerView.player?.currentItem { return }
+    if obj != self.playerView.player?.currentItem
+    {
+      super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+      return
+    }
 
     NSLog("Notification from player")
-    if keyPath != "status" { return }
+    if keyPath != "status"
+    {
+      super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+      return
+    }
 
     let status : AVPlayerItem.Status? = self.playerView.player?.currentItem?.status
-    if status == AVPlayerItem.Status.failed { playNext() }
-    else { print("Player status \(String(describing: status))") }
+    if status == AVPlayerItem.Status.failed || status == AVPlayerItem.Status.unknown { playNext() }
   }
 
   @objc func playerFailed(notification: NSNotification)
   {
-    NSLog("Error playing file: %@", files[tableView.selectedRow].path)
+    NSLog("Error playing file: %@", files[currentIndex].path)
     playNext()
   }
   
   @objc func playerPlayedToEnd(notification: NSNotification)
   {
+    NSLog("Received end notification for %@", files[currentIndex].path)
     playNext()
-  }
-
-  private func playNext()
-  {
-    var row = tableView.selectedRow
-    if row < files.count - 1 { row += 1 }
-    else { row = 0 }
-    
-    let indexSet = IndexSet(integer: row)
-    tableView.selectRowIndexes(indexSet, byExtendingSelection: false)
-    playFile(row: row)
   }
 
   private func addObservers()
   {
     self.playerView.player?.currentItem?.addObserver(self, forKeyPath: "status", options: [], context: nil)
-    
+
     NotificationCenter.default.addObserver(self, selector: #selector(ViewController.playerFailed(notification:)), name: NSNotification.Name.AVPlayerItemFailedToPlayToEndTime, object: self.playerView.player?.currentItem)
     NotificationCenter.default.addObserver(self, selector: #selector(ViewController.playerPlayedToEnd(notification:)), name: NSNotification.Name.AVPlayerItemDidPlayToEndTime, object: self.playerView.player?.currentItem)
   }
@@ -110,12 +209,13 @@ class ViewController: NSViewController
   private func removeObservers()
   {
     self.playerView.player?.currentItem?.removeObserver(self, forKeyPath: "status")
-
     NotificationCenter.default.removeObserver(self)
   }
 
   private func playFile(row: Int)
   {
+    removeObservers()
+
     let file = files[row]
     if let player = playerView.player
     {
@@ -130,11 +230,13 @@ class ViewController: NSViewController
       player.preventsDisplaySleepDuringVideoPlayback = true
       player.volume = 0.0
       playerView.player = player
-      addObservers()
     }
 
+    addObservers()
     playerView.player?.play()
     tabView.selectTabViewItem(at: 1)
+    self.view.window?.title = file.path
+    setPlaying(file: file)
   }
 
   private func listFiles(path: String)
@@ -156,17 +258,18 @@ class ViewController: NSViewController
           return
         }
 
-    let defaults = UserDefaults()
     var count = 0
     var total = 0
+    let lastPlayed = storedFile()
+
     while let file = enumerator.nextObject() as? URL {
       if !file.isDirectory!
       {
         total += 1
 
-        if let dur = duration(url: file, defaults: defaults)
+        if let dur = duration(url: file)
         {
-          self.addFile(file: File(url: file, duration: dur))
+          self.addFile(file: File(url: file, duration: dur), last: lastPlayed)
           count += 1
         }
         else { print("Unplayable media file: \(file.path)") }
@@ -180,7 +283,7 @@ class ViewController: NSViewController
     print("Playing \(count)/\(total) files from \(path)")
   }
 
-  private func duration(url: URL, defaults: UserDefaults) -> Double?
+  private func duration(url: URL) -> Double?
   {
     let key = "durations"
     
@@ -214,12 +317,68 @@ class ViewController: NSViewController
     return value
   }
 
-  private func addFile(file: File)
+  private func addFile(file: File, last: String?)
   {
     DispatchQueue.main.async(execute: {
       file.index = self.files.count + 1
       self.arrayController.addObject(file)
+
+      if let p = last
+      {
+        if p == file.path {
+          print("Playing last played file: \(file.path)")
+          self.playFile(row: self.files.count - 1)
+        }
+      }
+      else if self.files.count == 1
+      {
+        self.playFile(row: 0)
+      }
     })
   }
-}
 
+  private func storedFile() -> String?
+  {
+    if var dict = defaults.dictionary(forKey: playingFileKey)
+    {
+      if let value = dict[path!] as? String { return value }
+    }
+
+    return nil
+  }
+
+  private func setPlaying(file: File)
+  {
+    if var dict = defaults.dictionary(forKey: playingFileKey)
+    {
+      dict[path!] = file.path
+      defaults.set(dict, forKey: playingFileKey)
+    }
+    else
+    {
+      defaults.set([path: file.path], forKey: playingFileKey)
+    }
+  }
+
+  private func createRecentMenu()
+  {
+    let fm = NSApplication.shared.mainMenu?.item(at: 1)
+    print("Menu item \(String(describing: fm?.title))")
+    let rfm = fm?.submenu?.item(at: 1)
+    print("Sub menu \(String(describing: rfm?.title))")
+
+    let recentKey = "recentDirectories"
+    if let saved = defaults.array(forKey: recentKey) as? [String]
+    {
+      if let rfmo = rfm
+      {
+        let menu = NSMenu()
+        for s in saved
+        {
+          menu.addItem(withTitle: s, action: #selector(ViewController.openDocument(sender:)), keyEquivalent: "")
+        }
+        rfmo.submenu = menu
+      }
+    }
+  }
+}
