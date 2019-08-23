@@ -14,23 +14,21 @@ import AVKit
 
 class ViewController: NSViewController
 {
-  deinit {
+  deinit
+  {
     removeObservers()
   }
 
   override func viewDidLoad()
   {
     super.viewDidLoad()
-
     tableView.sizeLastColumnToFit()
-
-    self.title = "Video Player: \(path)"
-    DispatchQueue.global().async { self.listFiles(path: self.path) }
   }
 
   override func viewDidAppear() {
     super.viewDidAppear()
     self.view.window?.title = self.title ?? "Video Player"
+    createRecentMenu()
   }
 
   override var representedObject: Any?{
@@ -45,10 +43,54 @@ class ViewController: NSViewController
   @IBOutlet weak var arrayController: NSArrayController!
   @objc dynamic var files = [File]()
 
-  private let path = "/Volumes/data/mov/favourites/"
+  private var path : String?
   private let defaults = UserDefaults()
   private let playingFileKey = "currentFile"
   private var currentIndex = 0
+
+  @objc func openDocument(sender: Any?)
+  {
+    if let menuItem = sender as? NSMenuItem
+    {
+      openDirectory(directory: menuItem.title)
+    }
+    else
+    {
+      print("Invalid sender \(String(describing: sender))")
+    }
+  }
+
+  func openDirectory(directory: String)
+  {
+    closeFile()
+    if directory.last == "/"
+    {
+      var copy = directory
+      copy.removeLast()
+      self.path = copy
+    }
+    else
+    {
+      self.path = directory
+    }
+
+    createRecentMenu()
+    DispatchQueue.global().async { self.listFiles(path: directory) }
+  }
+
+  func closeFile(sender: Any? = nil)
+  {
+    playerView.player?.replaceCurrentItem(with: nil)
+    removeObservers()
+
+    if let _ = path
+    {
+      let indexSet = IndexSet(integersIn: files.indices)
+      arrayController.remove(atArrangedObjectIndexes: indexSet)
+      files.removeAll()
+    }
+    path = nil
+  }
 
   @IBAction func doubleClick(sender: Any)
   {
@@ -57,7 +99,41 @@ class ViewController: NSViewController
     playFile(row: row)
   }
 
-  @IBAction func playNext(sender: Any? = nil)
+  func playOrPause(sender: Any? = nil)
+  {
+    let pm = NSApplication.shared.mainMenu?.item(at: 2)
+    print("Menu item \(String(describing: pm?.title))")
+    let ppm = pm?.submenu?.item(at: 0)
+    print("Sub menu \(String(describing: ppm?.title))")
+
+    if let player = playerView.player
+    {
+      if player.rate > 0
+      {
+        player.pause()
+        ppm?.title = "Play"
+        NSLog("Pausing player")
+      }
+      else
+      {
+        player.play()
+        ppm?.title = "Pause"
+        NSLog("Playing player")
+      }
+    }
+  }
+
+  func playPrevious(sender: Any? = nil)
+  {
+    currentIndex -= 1
+    if currentIndex < 0  { currentIndex = files.count - 1 }
+
+    let indexSet = IndexSet(integer: currentIndex)
+    tableView.selectRowIndexes(indexSet, byExtendingSelection: false)
+    playFile(row: currentIndex)
+  }
+
+  func playNext(sender: Any? = nil)
   {
     currentIndex += 1
     if currentIndex == files.count  { currentIndex = 0 }
@@ -67,7 +143,7 @@ class ViewController: NSViewController
     playFile(row: currentIndex)
   }
 
-  @IBAction func showInFinder(sender: Any)
+  func showInFinder(sender: Any?)
   {
     let row = tableView.selectedRow
     if row < 0 { return }
@@ -75,6 +151,17 @@ class ViewController: NSViewController
     let file = files[row]
     //NSWorkspace.shared.activateFileViewerSelecting([file.url])
     NSWorkspace.shared.selectFile(file.path, inFileViewerRootedAtPath: "")
+  }
+
+  func copyFileName(sender: Any?)
+  {
+    let row = tableView.selectedRow
+    if row < 0 { return }
+
+    let file = files[row]
+    let pasteboard = NSPasteboard.general
+    pasteboard.declareTypes([NSPasteboard.PasteboardType.string], owner: nil)
+    pasteboard.setString(file.path, forType: NSPasteboard.PasteboardType.string)
   }
 
   override func observeValue(forKeyPath keyPath: String?,
@@ -254,7 +341,7 @@ class ViewController: NSViewController
   {
     if var dict = defaults.dictionary(forKey: playingFileKey)
     {
-      if let value = dict[path] as? String { return value }
+      if let value = dict[path!] as? String { return value }
     }
 
     return nil
@@ -264,12 +351,34 @@ class ViewController: NSViewController
   {
     if var dict = defaults.dictionary(forKey: playingFileKey)
     {
-      dict[path] = file.path
+      dict[path!] = file.path
       defaults.set(dict, forKey: playingFileKey)
     }
     else
     {
       defaults.set([path: file.path], forKey: playingFileKey)
+    }
+  }
+
+  private func createRecentMenu()
+  {
+    let fm = NSApplication.shared.mainMenu?.item(at: 1)
+    print("Menu item \(String(describing: fm?.title))")
+    let rfm = fm?.submenu?.item(at: 1)
+    print("Sub menu \(String(describing: rfm?.title))")
+
+    let recentKey = "recentDirectories"
+    if let saved = defaults.array(forKey: recentKey) as? [String]
+    {
+      if let rfmo = rfm
+      {
+        let menu = NSMenu()
+        for s in saved
+        {
+          menu.addItem(withTitle: s, action: #selector(ViewController.openDocument(sender:)), keyEquivalent: "")
+        }
+        rfmo.submenu = menu
+      }
     }
   }
 }
