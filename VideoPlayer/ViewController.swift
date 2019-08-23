@@ -164,6 +164,44 @@ class ViewController: NSViewController
     pasteboard.setString(file.path, forType: NSPasteboard.PasteboardType.string)
   }
 
+  func deleteFile(sender: Any?)
+  {
+    func confirmed() -> Bool
+    {
+      let alert = NSAlert()
+      alert.messageText = "Delete File?"
+      alert.informativeText = "Are you sure you wish to delete file permanently?"
+      alert.alertStyle = .warning
+      alert.addButton(withTitle: "No")
+      alert.addButton(withTitle: "Yes")
+      return alert.runModal() == .alertSecondButtonReturn
+    }
+
+    let row = tableView.selectedRow
+    if row < 0 { return }
+
+    let file = files[row]
+    if confirmed()
+    {
+      let fm = FileManager.default
+      if fm.isDeletableFile(atPath: file.path)
+      {
+        NSLog("User wants to delete file %@", file.path)
+        do
+        {
+          //try fm.removeItem(at: file.url)
+          arrayController.removeObject(file)
+          playNext()
+        }
+        catch { NSLog("Unable to delete file %@", file.path) }
+      }
+    }
+    else
+    {
+      NSLog("User cancelled delete for file %@", file.path)
+    }
+  }
+
   override func observeValue(forKeyPath keyPath: String?,
       of object: Any?, change: [NSKeyValueChangeKey : Any]?,
       context: UnsafeMutableRawPointer?)
@@ -235,6 +273,7 @@ class ViewController: NSViewController
     addObservers()
     playerView.player?.play()
     tabView.selectTabViewItem(at: 1)
+    tableView.scrollRowToVisible(row)
     self.view.window?.title = file.path
     setPlaying(file: file)
   }
@@ -363,9 +402,9 @@ class ViewController: NSViewController
   private func createRecentMenu()
   {
     let fm = NSApplication.shared.mainMenu?.item(at: 1)
-    print("Menu item \(String(describing: fm?.title))")
+    //print("Menu item \(String(describing: fm?.title))")
     let rfm = fm?.submenu?.item(at: 1)
-    print("Sub menu \(String(describing: rfm?.title))")
+    //print("Sub menu \(String(describing: rfm?.title))")
 
     let recentKey = "recentDirectories"
     if let saved = defaults.array(forKey: recentKey) as? [String]

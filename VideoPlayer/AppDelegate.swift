@@ -103,7 +103,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   {
     if let vc = NSApplication.shared.mainWindow?.contentViewController as? ViewController
     {
-      vc.showInFinder(sender: sender)
+      vc.deleteFile(sender: sender)
     }
   }
 
