@@ -40,6 +40,7 @@ class ViewController: NSViewController
 
   @IBOutlet weak var tabView: NSTabView!
   @IBOutlet weak var tableView: NSTableView!
+  @IBOutlet weak var label: NSTextField!
   @IBOutlet weak var playerView: AVPlayerView!
   @IBOutlet weak var arrayController: NSArrayController!
   @objc dynamic var files = [File]()
@@ -76,6 +77,7 @@ class ViewController: NSViewController
     }
 
     createRecentMenu()
+    self.view.window?.title = "Video Player : \(directory)"
     DispatchQueue.global().async { self.listFiles(path: directory) }
   }
 
@@ -276,7 +278,7 @@ class ViewController: NSViewController
     playerView.player?.play()
     tabView.selectTabViewItem(at: 1)
     tableView.scrollRowToVisible(row)
-    self.view.window?.title = file.path
+    label.stringValue = "\(file.path) (\(currentIndex)/\(files.count))"
     setPlaying(file: file)
   }
 
