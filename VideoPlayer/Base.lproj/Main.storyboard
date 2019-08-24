@@ -184,7 +184,7 @@
                     <window key="window" title="Video Player" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="IQv-IB-iLA">
                         <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
                         <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
-                        <rect key="contentRect" x="196" y="240" width="480" height="270"/>
+                        <rect key="contentRect" x="196" y="240" width="1280" height="720"/>
                         <rect key="screenRect" x="0.0" y="0.0" width="1680" height="1027"/>
                         <connections>
                             <outlet property="delegate" destination="B8D-0N-5wS" id="98r-iN-zZc"/>
@@ -245,9 +245,8 @@
                                                                                 <rect key="frame" x="1" y="1" width="48" height="17"/>
                                                                                 <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                                                                 <subviews>
-                                                                                    <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Nc1-be-sAT">
+                                                                                    <textField verticalHuggingPriority="750" horizontalCompressionResistancePriority="250" translatesAutoresizingMaskIntoConstraints="NO" id="Nc1-be-sAT">
                                                                                         <rect key="frame" x="0.0" y="0.0" width="48" height="17"/>
-                                                                                        <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMinY="YES"/>
                                                                                         <textFieldCell key="cell" lineBreakMode="truncatingTail" enabled="NO" sendsActionOnEndEditing="YES" title="Table View Cell" id="bjZ-DI-cMN">
                                                                                             <font key="font" metaFont="system"/>
                                                                                             <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
@@ -258,6 +257,11 @@
                                                                                         </textFieldCell>
                                                                                     </textField>
                                                                                 </subviews>
+                                                                                <constraints>
+                                                                                    <constraint firstItem="Nc1-be-sAT" firstAttribute="leading" secondItem="loR-Je-0nx" secondAttribute="leading" constant="2" id="dvD-5S-xcz"/>
+                                                                                    <constraint firstItem="Nc1-be-sAT" firstAttribute="centerY" secondItem="loR-Je-0nx" secondAttribute="centerY" id="mnM-oZ-6dr"/>
+                                                                                    <constraint firstItem="Nc1-be-sAT" firstAttribute="centerX" secondItem="loR-Je-0nx" secondAttribute="centerX" id="vMI-dY-JS8"/>
+                                                                                </constraints>
                                                                                 <connections>
                                                                                     <outlet property="textField" destination="Nc1-be-sAT" id="MQg-qR-cwY"/>
                                                                                 </connections>
@@ -460,6 +464,9 @@
                                             <subviews>
                                                 <avPlayerView controlsStyle="inline" translatesAutoresizingMaskIntoConstraints="NO" id="uWw-sz-oDT">
                                                     <rect key="frame" x="0.0" y="0.0" width="1274" height="690"/>
+                                                    <constraints>
+                                                        <constraint firstAttribute="width" secondItem="uWw-sz-oDT" secondAttribute="height" multiplier="637:345" id="ge4-1a-gyD"/>
+                                                    </constraints>
                                                 </avPlayerView>
                                             </subviews>
                                             <constraints>

@@ -8,7 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		141EFFC7230DD3220066B0CE /* Icon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 141EFFC6230DD3220066B0CE /* Icon.icns */; };
+		142041DE2310C82100D8C63F /* Credits.rtf in Resources */ = {isa = PBXBuildFile; fileRef = 142041DC2310C82100D8C63F /* Credits.rtf */; };
 		142EA1FF230CC07300520715 /* UrlExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 142EA1FE230CC07300520715 /* UrlExtension.swift */; };
+		1430B55B23115222003ECF5E /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1430B55A23115222003ECF5E /* AVFoundation.framework */; };
+		1430B55D23115633003ECF5E /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1430B55C23115633003ECF5E /* AVKit.framework */; };
 		148A2068230C24620023F585 /* File.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148A2067230C24620023F585 /* File.swift */; };
 		14DC6CC4230B7E3A00F71178 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14DC6CC3230B7E3A00F71178 /* AppDelegate.swift */; };
 		14DC6CC6230B7E3A00F71178 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14DC6CC5230B7E3A00F71178 /* ViewController.swift */; };
@@ -18,7 +21,10 @@
 
 /* Begin PBXFileReference section */
 		141EFFC6230DD3220066B0CE /* Icon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Icon.icns; sourceTree = "<group>"; };
+		142041DD2310C82100D8C63F /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; name = Base; path = Base.lproj/Credits.rtf; sourceTree = "<group>"; };
 		142EA1FE230CC07300520715 /* UrlExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UrlExtension.swift; sourceTree = "<group>"; };
+		1430B55A23115222003ECF5E /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		1430B55C23115633003ECF5E /* AVKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVKit.framework; path = System/Library/Frameworks/AVKit.framework; sourceTree = SDKROOT; };
 		148A2067230C24620023F585 /* File.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = File.swift; sourceTree = "<group>"; };
 		14DC6CC0230B7E3A00F71178 /* VideoPlayer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VideoPlayer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		14DC6CC3230B7E3A00F71178 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -34,18 +40,30 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1430B55D23115633003ECF5E /* AVKit.framework in Frameworks */,
+				1430B55B23115222003ECF5E /* AVFoundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		1430B55923115221003ECF5E /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				1430B55C23115633003ECF5E /* AVKit.framework */,
+				1430B55A23115222003ECF5E /* AVFoundation.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		14DC6CB7230B7E3A00F71178 = {
 			isa = PBXGroup;
 			children = (
 				141EFFC6230DD3220066B0CE /* Icon.icns */,
 				14DC6CC2230B7E3A00F71178 /* VideoPlayer */,
 				14DC6CC1230B7E3A00F71178 /* Products */,
+				1430B55923115221003ECF5E /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -68,6 +86,7 @@
 				14DC6CCD230B7E3A00F71178 /* VideoPlayer.entitlements */,
 				148A2067230C24620023F585 /* File.swift */,
 				142EA1FE230CC07300520715 /* UrlExtension.swift */,
+				142041DC2310C82100D8C63F /* Credits.rtf */,
 			);
 			path = VideoPlayer;
 			sourceTree = "<group>";
@@ -138,6 +157,7 @@
 				141EFFC7230DD3220066B0CE /* Icon.icns in Resources */,
 				14DC6CC8230B7E3A00F71178 /* Assets.xcassets in Resources */,
 				14DC6CCB230B7E3A00F71178 /* Main.storyboard in Resources */,
+				142041DE2310C82100D8C63F /* Credits.rtf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -158,6 +178,14 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXVariantGroup section */
+		142041DC2310C82100D8C63F /* Credits.rtf */ = {
+			isa = PBXVariantGroup;
+			children = (
+				142041DD2310C82100D8C63F /* Base */,
+			);
+			name = Credits.rtf;
+			sourceTree = "<group>";
+		};
 		14DC6CC9230B7E3A00F71178 /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (

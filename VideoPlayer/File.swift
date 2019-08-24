@@ -8,6 +8,7 @@
 
 import Foundation
 
+@objcMembers
 class File : NSObject
 {
   init(url: URL, duration: Double)
@@ -22,7 +23,7 @@ class File : NSObject
     self.duration = File.parseDuration(duration: duration)
   }
 
-  @objc var path : String
+  var path : String
   {
     get { return url.path }
     set(value)
@@ -47,10 +48,10 @@ class File : NSObject
     }
   }
 
-  @objc var duration = "00:00"
-  @objc var modified = "1970:00:00T00:00:00Z"
-  @objc var size : UInt64 = 0
-  @objc var index = 0
+  var duration = "00:00"
+  var modified = "1970:00:00T00:00:00Z"
+  var size : UInt64 = 0
+  var index = 0
 
   var url : URL
   var durationValue = 0.0
