@@ -11,6 +11,7 @@
 
 import Cocoa
 import AVKit
+import AVFoundation
 
 class ViewController: NSViewController
 {
@@ -80,11 +81,10 @@ class ViewController: NSViewController
 
   func closeFile(sender: Any? = nil)
   {
-    playerView.player?.replaceCurrentItem(with: nil)
-    removeObservers()
-
     if let _ = path
     {
+      playerView.player?.replaceCurrentItem(with: nil)
+      removeObservers()
       let indexSet = IndexSet(integersIn: files.indices)
       arrayController.remove(atArrangedObjectIndexes: indexSet)
       files.removeAll()
@@ -128,8 +128,6 @@ class ViewController: NSViewController
     currentIndex -= 1
     if currentIndex < 0  { currentIndex = files.count - 1 }
 
-    let indexSet = IndexSet(integer: currentIndex)
-    tableView.selectRowIndexes(indexSet, byExtendingSelection: false)
     playFile(row: currentIndex)
   }
 
@@ -138,30 +136,70 @@ class ViewController: NSViewController
     currentIndex += 1
     if currentIndex == files.count  { currentIndex = 0 }
 
-    let indexSet = IndexSet(integer: currentIndex)
-    tableView.selectRowIndexes(indexSet, byExtendingSelection: false)
     playFile(row: currentIndex)
   }
 
   func showInFinder(sender: Any?)
   {
-    let row = tableView.selectedRow
-    if row < 0 { return }
-
-    let file = files[row]
+    if files.isEmpty { return }
+    let file = files[currentIndex]
     //NSWorkspace.shared.activateFileViewerSelecting([file.url])
     NSWorkspace.shared.selectFile(file.path, inFileViewerRootedAtPath: "")
   }
 
   func copyFileName(sender: Any?)
   {
-    let row = tableView.selectedRow
-    if row < 0 { return }
-
-    let file = files[row]
+    if files.isEmpty { return }
+    let file = files[currentIndex]
     let pasteboard = NSPasteboard.general
     pasteboard.declareTypes([NSPasteboard.PasteboardType.string], owner: nil)
     pasteboard.setString(file.path, forType: NSPasteboard.PasteboardType.string)
+  }
+
+  func deleteFile(sender: Any?)
+  {
+    func confirmed() -> Bool
+    {
+      let alert = NSAlert()
+      alert.messageText = "Delete File?"
+      alert.informativeText = "Are you sure you wish to delete file permanently?"
+      alert.alertStyle = .warning
+      alert.addButton(withTitle: "No")
+      alert.addButton(withTitle: "Yes")
+      return alert.runModal() == .alertSecondButtonReturn
+    }
+
+    if files.isEmpty { return }
+    let file = files[currentIndex]
+    if confirmed()
+    {
+      let fm = FileManager.default
+      if fm.isDeletableFile(atPath: file.path)
+      {
+        NSLog("User wants to delete file %@ at index: %d", file.path, currentIndex)
+        do
+        {
+          try fm.removeItem(at: file.url)
+          arrayController.removeObject(file)
+
+          if currentIndex < files.count
+          {
+            currentIndex -= 1
+            playNext()
+          }
+          else
+          {
+            currentIndex = -1
+            playNext()
+          }
+        }
+        catch { NSLog("Unable to delete file %@", file.path) }
+      }
+    }
+    else
+    {
+      NSLog("User cancelled delete for file %@", file.path)
+    }
   }
 
   override func observeValue(forKeyPath keyPath: String?,
@@ -215,6 +253,8 @@ class ViewController: NSViewController
   private func playFile(row: Int)
   {
     removeObservers()
+    currentIndex = row
+    tableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
 
     let file = files[row]
     if let player = playerView.player
@@ -235,6 +275,7 @@ class ViewController: NSViewController
     addObservers()
     playerView.player?.play()
     tabView.selectTabViewItem(at: 1)
+    tableView.scrollRowToVisible(row)
     self.view.window?.title = file.path
     setPlaying(file: file)
   }
@@ -327,7 +368,8 @@ class ViewController: NSViewController
       {
         if p == file.path {
           print("Playing last played file: \(file.path)")
-          self.playFile(row: self.files.count - 1)
+          let row = self.files.count - 1
+          self.playFile(row: row)
         }
       }
       else if self.files.count == 1
@@ -363,9 +405,9 @@ class ViewController: NSViewController
   private func createRecentMenu()
   {
     let fm = NSApplication.shared.mainMenu?.item(at: 1)
-    print("Menu item \(String(describing: fm?.title))")
+    //print("Menu item \(String(describing: fm?.title))")
     let rfm = fm?.submenu?.item(at: 1)
-    print("Sub menu \(String(describing: rfm?.title))")
+    //print("Sub menu \(String(describing: rfm?.title))")
 
     let recentKey = "recentDirectories"
     if let saved = defaults.array(forKey: recentKey) as? [String]
