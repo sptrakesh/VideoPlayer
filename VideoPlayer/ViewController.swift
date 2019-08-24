@@ -48,6 +48,7 @@ class ViewController: NSViewController
   private var path : String?
   private let defaults = UserDefaults()
   private let playingFileKey = "currentFile"
+  private let playingIndexKey = "currentIndex"
   private var currentIndex = 0
 
   @objc func openDocument(sender: Any?)
@@ -280,6 +281,7 @@ class ViewController: NSViewController
     tableView.scrollRowToVisible(row)
     label.stringValue = "\(file.path) (\(currentIndex)/\(files.count))"
     setPlaying(file: file)
+    setPlayingIndex(row: row)
   }
 
   private func listFiles(path: String)
@@ -304,6 +306,7 @@ class ViewController: NSViewController
     var count = 0
     var total = 0
     let lastPlayed = storedFile()
+    let lastIndex = storedIndex()
 
     while let file = enumerator.nextObject() as? URL {
       if !file.isDirectory!
@@ -312,7 +315,7 @@ class ViewController: NSViewController
 
         if let dur = duration(url: file)
         {
-          self.addFile(file: File(url: file, duration: dur), last: lastPlayed)
+          self.addFile(file: File(url: file, duration: dur), last: lastPlayed, index: lastIndex)
           count += 1
         }
         else { print("Unplayable media file: \(file.path)") }
@@ -360,9 +363,12 @@ class ViewController: NSViewController
     return value
   }
 
-  private func addFile(file: File, last: String?)
+  private func addFile(file: File, last: String?, index: Int)
   {
-    DispatchQueue.main.async(execute: {
+    let exists = FileManager.default.fileExists(atPath: last ?? "/___")
+
+    DispatchQueue.main.async(execute:
+    {
       file.index = self.files.count + 1
       self.arrayController.addObject(file)
 
@@ -372,6 +378,10 @@ class ViewController: NSViewController
           print("Playing last played file: \(file.path)")
           let row = self.files.count - 1
           self.playFile(row: row)
+        }
+        else if !exists && index == (self.files.count - 1)
+        {
+          self.playFile(row: index)
         }
       }
       else if self.files.count == 1
@@ -391,6 +401,16 @@ class ViewController: NSViewController
     return nil
   }
 
+  private func storedIndex() -> Int
+  {
+    if var dict = defaults.dictionary(forKey: playingIndexKey)
+    {
+      if let value = dict[path!] as? Int { return value }
+    }
+
+    return -1
+  }
+
   private func setPlaying(file: File)
   {
     if var dict = defaults.dictionary(forKey: playingFileKey)
@@ -401,6 +421,19 @@ class ViewController: NSViewController
     else
     {
       defaults.set([path: file.path], forKey: playingFileKey)
+    }
+  }
+
+  private func setPlayingIndex(row: Int)
+  {
+    if var dict = defaults.dictionary(forKey: playingIndexKey)
+    {
+      dict[path!] = row
+      defaults.set(dict, forKey: playingIndexKey)
+    }
+    else
+    {
+      defaults.set([path: row], forKey: playingIndexKey)
     }
   }
 
