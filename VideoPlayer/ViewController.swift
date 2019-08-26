@@ -50,6 +50,7 @@ class ViewController: NSViewController
   private let playingFileKey = "currentFile"
   private let playingIndexKey = "currentIndex"
   private var currentIndex = 0
+  private let recentKey = "recentDirectories"
 
   @objc func openDocument(sender: Any?)
   {
@@ -77,6 +78,7 @@ class ViewController: NSViewController
       self.path = directory
     }
 
+    saveRecent(path: directory)
     createRecentMenu()
     self.view.window?.title = "Video Player : \(directory)"
     DispatchQueue.global().async { self.listFiles(path: directory) }
@@ -437,6 +439,23 @@ class ViewController: NSViewController
     }
   }
 
+  private func saveRecent(path: String)
+  {
+    if let saved = defaults.array(forKey: recentKey) as? [String]
+    {
+      var arr = [String]()
+      arr.append(path)
+      
+      for s in saved
+      {
+        if path != s { arr.append(s) }
+      }
+      
+      defaults.set(arr, forKey: recentKey)
+    }
+    else { defaults.set([path], forKey: recentKey)}
+  }
+
   private func createRecentMenu()
   {
     let fm = NSApplication.shared.mainMenu?.item(at: 1)
@@ -444,7 +463,6 @@ class ViewController: NSViewController
     let rfm = fm?.submenu?.item(at: 1)
     //print("Sub menu \(String(describing: rfm?.title))")
 
-    let recentKey = "recentDirectories"
     if let saved = defaults.array(forKey: recentKey) as? [String]
     {
       if let rfmo = rfm
