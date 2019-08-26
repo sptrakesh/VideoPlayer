@@ -307,8 +307,7 @@ class ViewController: NSViewController
 
     var count = 0
     var total = 0
-    let lastPlayed = storedFile()
-    let lastIndex = storedIndex()
+    let lastPlayed = LastPlayed(path: storedFile(), index: storedIndex())
 
     while let file = enumerator.nextObject() as? URL {
       if !file.isDirectory!
@@ -317,7 +316,7 @@ class ViewController: NSViewController
 
         if let dur = duration(url: file)
         {
-          self.addFile(file: File(url: file, duration: dur), last: lastPlayed, index: lastIndex)
+          self.addFile(file: File(url: file, duration: dur), lastPlayed: lastPlayed)
           count += 1
         }
         else { print("Unplayable media file: \(file.path)") }
@@ -365,25 +364,23 @@ class ViewController: NSViewController
     return value
   }
 
-  private func addFile(file: File, last: String?, index: Int)
+  private func addFile(file: File, lastPlayed: LastPlayed)
   {
-    let exists = FileManager.default.fileExists(atPath: last ?? "/___")
-
     DispatchQueue.main.async(execute:
     {
       file.index = self.files.count + 1
       self.arrayController.addObject(file)
 
-      if let p = last
+      if let p = lastPlayed.path
       {
         if p == file.path {
           print("Playing last played file: \(file.path)")
           let row = self.files.count - 1
           self.playFile(row: row)
         }
-        else if !exists && index == (self.files.count - 1)
+        else if !lastPlayed.exists && lastPlayed.index == (self.files.count - 1)
         {
-          self.playFile(row: index)
+          self.playFile(row: lastPlayed.index)
         }
       }
       else if self.files.count == 1
