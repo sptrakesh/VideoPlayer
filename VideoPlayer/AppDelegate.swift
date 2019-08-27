@@ -7,6 +7,7 @@
 //
 
 import Cocoa
+import os
 
 @NSApplicationMain
 class AppDelegate: NSObject, NSApplicationDelegate {
@@ -39,7 +40,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       {
         if let result = dialogue.url
         {
-          saveRecent(path: result.path)
           vc.openDirectory(directory: result.path)
         }
       }
@@ -47,7 +47,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     else
     {
-      NSLog("Unable to get view controller")
+      os_log("Unable to get view controller", log: logger, type: .error)
     }
   }
 
@@ -107,23 +107,5 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
   }
 
-  private func saveRecent(path: String)
-  {
-    if let saved = defaults.array(forKey: recentKey) as? [String]
-    {
-      var arr = [String]()
-      arr.append(path)
-
-      for s in saved
-      {
-        if path != s { arr.append(s) }
-      }
-      
-      defaults.set(arr, forKey: recentKey)
-    }
-    else { defaults.set([path], forKey: recentKey)}
-  }
-
-  private let recentKey = "recentDirectories"
-  private let defaults = UserDefaults()
+  private let logger = OSLog(subsystem: "com.sptci.VideoPlayer.plist", category: "delegate")
 }

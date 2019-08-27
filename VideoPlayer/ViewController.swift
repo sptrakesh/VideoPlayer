@@ -12,6 +12,7 @@
 import Cocoa
 import AVKit
 import AVFoundation
+import os
 
 class ViewController: NSViewController
 {
@@ -50,6 +51,8 @@ class ViewController: NSViewController
   private let playingFileKey = "currentFile"
   private let playingIndexKey = "currentIndex"
   private var currentIndex = 0
+  private let recentKey = "recentDirectories"
+  private let logger = OSLog(subsystem: "com.sptci.VideoPlayer.plist", category: "controller")
 
   @objc func openDocument(sender: Any?)
   {
@@ -59,7 +62,7 @@ class ViewController: NSViewController
     }
     else
     {
-      print("Invalid sender \(String(describing: sender))")
+      os_log(.error, log: logger, "Invalid sender %@", String(describing: sender))
     }
   }
 
@@ -77,6 +80,7 @@ class ViewController: NSViewController
       self.path = directory
     }
 
+    saveRecent(path: directory)
     createRecentMenu()
     self.view.window?.title = "Video Player : \(directory)"
     DispatchQueue.global().async { self.listFiles(path: directory) }
@@ -105,9 +109,9 @@ class ViewController: NSViewController
   func playOrPause(sender: Any? = nil)
   {
     let pm = NSApplication.shared.mainMenu?.item(at: 2)
-    print("Menu item \(String(describing: pm?.title))")
+    os_log(.debug, log: logger, "Menu item %@", String(describing: pm?.title))
     let ppm = pm?.submenu?.item(at: 0)
-    print("Sub menu \(String(describing: ppm?.title))")
+    os_log(.debug, log: logger, "Sub menu %@", String(describing: ppm?.title))
 
     if let player = playerView.player
     {
@@ -115,13 +119,13 @@ class ViewController: NSViewController
       {
         player.pause()
         ppm?.title = "Play"
-        NSLog("Pausing player")
+        os_log("Pausing player", log: logger, type: .debug)
       }
       else
       {
         player.play()
         ppm?.title = "Pause"
-        NSLog("Playing player")
+        os_log("Playing player", log: logger, type: .debug)
       }
     }
   }
@@ -179,7 +183,7 @@ class ViewController: NSViewController
       let fm = FileManager.default
       if fm.isDeletableFile(atPath: file.path)
       {
-        NSLog("User wants to delete file %@ at index: %d", file.path, currentIndex)
+        os_log(.info, log: logger, "User wants to delete file %@ at index: %d", file.path, currentIndex)
         do
         {
           try fm.removeItem(at: file.url)
@@ -196,12 +200,12 @@ class ViewController: NSViewController
             playNext()
           }
         }
-        catch { NSLog("Unable to delete file %@", file.path) }
+        catch { os_log(.error, log: logger, "Unable to delete file %@", file.path) }
       }
     }
     else
     {
-      NSLog("User cancelled delete for file %@", file.path)
+      os_log(.info, log: logger, "User cancelled delete for file %@", file.path)
     }
   }
 
@@ -216,7 +220,7 @@ class ViewController: NSViewController
       return
     }
 
-    NSLog("Notification from player")
+    os_log("Notification from player", log: logger, type: .debug)
     if keyPath != "status"
     {
       super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
@@ -229,13 +233,13 @@ class ViewController: NSViewController
 
   @objc func playerFailed(notification: NSNotification)
   {
-    NSLog("Error playing file: %@", files[currentIndex].path)
+    os_log(.error, log: logger, "Error playing file: %@", files[currentIndex].path)
     playNext()
   }
   
   @objc func playerPlayedToEnd(notification: NSNotification)
   {
-    NSLog("Received end notification for %@", files[currentIndex].path)
+    os_log(.debug, log: logger, "Received end notification for %@", files[currentIndex].path)
     playNext()
   }
 
@@ -287,7 +291,7 @@ class ViewController: NSViewController
   private func listFiles(path: String)
   {
     guard let url = URL(string: "file://localhost\(path)") else {
-      print("Unable to convert \(path) to url")
+      os_log(.error, log: logger, "Unable to convert %@ to url", path)
       return
     }
 
@@ -296,17 +300,16 @@ class ViewController: NSViewController
     guard let enumerator = FileManager.default.enumerator(at: url.resolvingSymlinksInPath(),
         includingPropertiesForKeys: resourceKeys, options: [.skipsHiddenFiles],
         errorHandler: { (u, e) -> Bool in
-          print("directoryEnumerator error at \(u): ", e)
+          os_log(.error, log: self.logger, "directoryEnumerator error at %@, %@", u.absoluteString, e.localizedDescription)
           return true
         }) else {
-          print("Cannot list files")
+          os_log(.error, log: logger, "Cannot list files")
           return
         }
 
     var count = 0
     var total = 0
-    let lastPlayed = storedFile()
-    let lastIndex = storedIndex()
+    let lastPlayed = LastPlayed(path: storedFile(), index: storedIndex())
 
     while let file = enumerator.nextObject() as? URL {
       if !file.isDirectory!
@@ -315,18 +318,18 @@ class ViewController: NSViewController
 
         if let dur = duration(url: file)
         {
-          self.addFile(file: File(url: file, duration: dur), last: lastPlayed, index: lastIndex)
+          self.addFile(file: File(url: file, duration: dur), lastPlayed: lastPlayed)
           count += 1
         }
-        else { print("Unplayable media file: \(file.path)") }
+        else { os_log(.info, log: logger, "Unplayable media file: %@", file.path) }
       }
       else
       {
-        print("Processing directory \(file.path)")
+        os_log(.info, log: logger, "Processing directory %@", file.path)
       }
     }
 
-    print("Playing \(count)/\(total) files from \(path)")
+    os_log(.info, log: logger, "Playing %d/%d files from %@", count, total, path)
   }
 
   private func duration(url: URL) -> Double?
@@ -363,25 +366,23 @@ class ViewController: NSViewController
     return value
   }
 
-  private func addFile(file: File, last: String?, index: Int)
+  private func addFile(file: File, lastPlayed: LastPlayed)
   {
-    let exists = FileManager.default.fileExists(atPath: last ?? "/___")
-
     DispatchQueue.main.async(execute:
     {
       file.index = self.files.count + 1
       self.arrayController.addObject(file)
 
-      if let p = last
+      if let p = lastPlayed.path
       {
         if p == file.path {
-          print("Playing last played file: \(file.path)")
+          os_log(.info, log: self.logger, "Playing last played file: %@", file.path)
           let row = self.files.count - 1
           self.playFile(row: row)
         }
-        else if !exists && index == (self.files.count - 1)
+        else if !lastPlayed.exists && lastPlayed.index == (self.files.count - 1)
         {
-          self.playFile(row: index)
+          self.playFile(row: lastPlayed.index)
         }
       }
       else if self.files.count == 1
@@ -437,14 +438,30 @@ class ViewController: NSViewController
     }
   }
 
+  private func saveRecent(path: String)
+  {
+    if let saved = defaults.array(forKey: recentKey) as? [String]
+    {
+      var arr = [String]()
+      arr.append(path)
+      
+      for s in saved
+      {
+        if path != s { arr.append(s) }
+      }
+      
+      defaults.set(arr, forKey: recentKey)
+    }
+    else { defaults.set([path], forKey: recentKey)}
+  }
+
   private func createRecentMenu()
   {
     let fm = NSApplication.shared.mainMenu?.item(at: 1)
-    //print("Menu item \(String(describing: fm?.title))")
+    //os_log(.debug, log: logger, "Menu item %@", String(describing: fm?.title))
     let rfm = fm?.submenu?.item(at: 1)
-    //print("Sub menu \(String(describing: rfm?.title))")
+    //os_log(.debug, log: logger, "Sub menu %@", String(describing: rfm?.title))
 
-    let recentKey = "recentDirectories"
     if let saved = defaults.array(forKey: recentKey) as? [String]
     {
       if let rfmo = rfm
