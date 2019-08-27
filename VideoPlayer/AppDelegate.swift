@@ -7,6 +7,7 @@
 //
 
 import Cocoa
+import os
 
 @NSApplicationMain
 class AppDelegate: NSObject, NSApplicationDelegate {
@@ -46,7 +47,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     else
     {
-      NSLog("Unable to get view controller")
+      os_log("Unable to get view controller", log: logger, type: .error)
     }
   }
 
@@ -105,4 +106,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       vc.deleteFile(sender: sender)
     }
   }
+
+  private let logger = OSLog(subsystem: "com.sptci.VideoPlayer.plist", category: "delegate")
 }
