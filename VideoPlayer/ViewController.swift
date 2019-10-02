@@ -97,6 +97,7 @@ class ViewController: NSViewController
       files.removeAll()
     }
     path = nil
+    tabView.selectTabViewItem(at: 0)
   }
 
   @IBAction func doubleClick(sender: Any)
