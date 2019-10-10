@@ -98,6 +98,7 @@ class ViewController: NSViewController
     }
     path = nil
     tabView.selectTabViewItem(at: 0)
+    label.stringValue = ""
   }
 
   @IBAction func doubleClick(sender: Any)
