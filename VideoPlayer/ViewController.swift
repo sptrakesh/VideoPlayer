@@ -261,6 +261,15 @@ class ViewController: NSViewController
 
   private func playFile(row: Int)
   {
+    if !FileManager.default.fileExists(atPath: self.path!)
+    {
+      let alert = NSAlert()
+      alert.messageText = "Directory unavailable!"
+      alert.informativeText = "Root directory not longer available.  Remount..."
+      alert.alertStyle = .warning
+      alert.addButton(withTitle: "OK")
+      alert.runModal()
+    }
     removeObservers()
     currentIndex = row
     tableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
@@ -396,7 +405,7 @@ class ViewController: NSViewController
 
   private func storedFile() -> String?
   {
-    if var dict = defaults.dictionary(forKey: playingFileKey)
+    if let dict = defaults.dictionary(forKey: playingFileKey)
     {
       if let value = dict[path!] as? String { return value }
     }
@@ -406,7 +415,7 @@ class ViewController: NSViewController
 
   private func storedIndex() -> Int
   {
-    if var dict = defaults.dictionary(forKey: playingIndexKey)
+    if let dict = defaults.dictionary(forKey: playingIndexKey)
     {
       if let value = dict[path!] as? Int { return value }
     }
