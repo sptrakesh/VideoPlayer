@@ -266,10 +266,20 @@ class ViewController: NSViewController
       let alert = NSAlert()
       alert.messageText = "Directory unavailable!"
       alert.informativeText = "Root directory not longer available.  Remount..."
-      alert.alertStyle = .warning
+      alert.alertStyle = .critical
       alert.addButton(withTitle: "OK")
-      alert.runModal()
+      alert.beginSheetModal(for: self.view.window!) { (returnCode: NSApplication.ModalResponse) -> Void in
+        self.playFileInternal(row: row)
+      }
     }
+    else
+    {
+      playFileInternal(row: row)
+    }
+  }
+
+  private func playFileInternal(row: Int)
+  {
     removeObservers()
     currentIndex = row
     tableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
