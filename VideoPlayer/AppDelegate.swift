@@ -29,7 +29,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     {
       let dialogue = NSOpenPanel()
       dialogue.title = "Choose media directory"
-      dialogue.showsResizeIndicator = true
       dialogue.showsHiddenFiles = false
       dialogue.canChooseDirectories = true
       dialogue.canChooseFiles = false

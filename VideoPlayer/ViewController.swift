@@ -83,7 +83,9 @@ class ViewController: NSViewController
     saveRecent(path: directory)
     createRecentMenu()
     self.view.window?.title = "Video Player : \(directory)"
-    DispatchQueue.global().async { self.listFiles(path: directory) }
+
+    let lastPlayed = LastPlayed(path: storedFile(), index: storedIndex())
+    Task.detached { await self.listFiles(path: directory, lastPlayed: lastPlayed) }
   }
 
   func closeFile(sender: Any? = nil)
@@ -249,8 +251,8 @@ class ViewController: NSViewController
   {
     self.playerView.player?.currentItem?.addObserver(self, forKeyPath: "status", options: [], context: nil)
 
-    NotificationCenter.default.addObserver(self, selector: #selector(ViewController.playerFailed(notification:)), name: NSNotification.Name.AVPlayerItemFailedToPlayToEndTime, object: self.playerView.player?.currentItem)
-    NotificationCenter.default.addObserver(self, selector: #selector(ViewController.playerPlayedToEnd(notification:)), name: NSNotification.Name.AVPlayerItemDidPlayToEndTime, object: self.playerView.player?.currentItem)
+    NotificationCenter.default.addObserver(self, selector: #selector(ViewController.playerFailed(notification:)), name: AVPlayerItem.failedToPlayToEndTimeNotification, object: self.playerView.player?.currentItem)
+    NotificationCenter.default.addObserver(self, selector: #selector(ViewController.playerPlayedToEnd(notification:)), name: AVPlayerItem.didPlayToEndTimeNotification, object: self.playerView.player?.currentItem)
   }
 
   private func removeObservers()
@@ -287,7 +289,7 @@ class ViewController: NSViewController
     let file = files[row]
     if let player = playerView.player
     {
-      let asset = AVAsset(url: file.url)
+      let asset = AVURLAsset(url: file.url)
       let item = AVPlayerItem(asset: asset)
       player.replaceCurrentItem(with: item)
     }
@@ -309,7 +311,7 @@ class ViewController: NSViewController
     setPlayingIndex(row: row)
   }
 
-  private func listFiles(path: String)
+  nonisolated private func listFiles(path: String, lastPlayed: LastPlayed) async
   {
     guard let url = URL(string: "file://localhost\(path)") else {
       os_log(.error, log: logger, "Unable to convert %@ to url", path)
@@ -330,16 +332,15 @@ class ViewController: NSViewController
 
     var count = 0
     var total = 0
-    let lastPlayed = LastPlayed(path: storedFile(), index: storedIndex())
 
     while let file = enumerator.nextObject() as? URL {
       if !file.isDirectory!
       {
         total += 1
 
-        if let dur = duration(url: file)
+        if let dur = await duration(url: file)
         {
-          self.addFile(file: File(url: file, duration: dur), lastPlayed: lastPlayed)
+          await self.addFile(file: File(url: file, duration: dur), lastPlayed: lastPlayed)
           count += 1
         }
         else { os_log(.info, log: logger, "Unplayable media file: %@", file.path) }
@@ -353,38 +354,30 @@ class ViewController: NSViewController
     os_log(.info, log: logger, "Playing %d/%d files from %@", count, total, path)
   }
 
-  private func duration(url: URL) -> Double?
+  nonisolated private func duration(url: URL) async -> Double?
   {
     let key = "durations"
-    
-    guard var dict = defaults.dictionary(forKey: key)
-    else
+    let defaults = UserDefaults()
+
+    if let value = defaults.dictionary(forKey: key)?[url.path] as? Double { return value }
+
+    do
     {
-      let asset = AVAsset(url: url)
-      if asset.isPlayable
-      {
-        let duration = asset.duration.seconds
-        defaults.set([url.path:duration], forKey: key)
-        return duration
-      }
+      let asset = AVURLAsset(url: url)
+      guard try await asset.load(.isPlayable) else { return nil }
+      let duration = try await asset.load(.duration).seconds
+
+      // Read again after loading, so that entries saved in the meantime are kept
+      var dict = defaults.dictionary(forKey: key) ?? [:]
+      dict[url.path] = duration
+      defaults.set(dict, forKey: key)
+      return duration
+    }
+    catch
+    {
+      os_log(.info, log: logger, "Unable to load %@: %@", url.path, error.localizedDescription)
       return nil
     }
-
-    guard let value = dict[url.path] as? Double
-    else
-    {
-      let asset = AVAsset(url: url)
-      if asset.isPlayable
-      {
-        let duration = asset.duration.seconds
-        dict[url.path] = duration
-        defaults.set(dict, forKey: key)
-        return duration
-      }
-      return nil
-    }
-
-    return value
   }
 
   private func addFile(file: File, lastPlayed: LastPlayed)
